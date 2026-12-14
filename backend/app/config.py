@@ -46,8 +46,12 @@ class Settings:
 
     # Database: override these local defaults in every deployed environment.
     DB_URL: str = os.getenv("DB_URL", "jdbc:mysql://localhost:3306/travelbillingdb?useSSL=false&serverTimezone=Asia/Kolkata&allowPublicKeyRetrieval=true")
-    DB_USERNAME: str = os.getenv("DB_USERNAME", "root")
-    DB_PASSWORD: str = os.getenv("DB_PASSWORD", "root")
+    DB_USERNAME: str = os.getenv("DB_USERNAME", "root" if os.getenv("ENV", "dev").lower() in ("dev", "development", "test") else "")
+    DB_PASSWORD: str = os.getenv("DB_PASSWORD", "root" if os.getenv("ENV", "dev").lower() in ("dev", "development", "test") else "")
+
+    def __post_init__(self):
+        if not self.is_dev and (not self.DB_USERNAME or not self.DB_PASSWORD):
+            raise ValueError("DB_USERNAME and DB_PASSWORD must be explicitly configured outside development.")
 
     @property
     def sqlalchemy_database_url(self) -> str:
