@@ -49,10 +49,6 @@ class Settings:
     DB_USERNAME: str = os.getenv("DB_USERNAME", "root" if os.getenv("ENV", "dev").lower() in ("dev", "development", "test") else "")
     DB_PASSWORD: str = os.getenv("DB_PASSWORD", "root" if os.getenv("ENV", "dev").lower() in ("dev", "development", "test") else "")
 
-    def __post_init__(self):
-        if not self.is_dev and (not self.DB_USERNAME or not self.DB_PASSWORD):
-            raise ValueError("DB_USERNAME and DB_PASSWORD must be explicitly configured outside development.")
-
     @property
     def sqlalchemy_database_url(self) -> str:
         jdbc_url = self.DB_URL
@@ -83,3 +79,5 @@ class Settings:
 
 _DEVELOPMENT_JWT_SECRET = secrets.token_urlsafe(48)
 settings = Settings()
+if not settings.is_dev and (not settings.DB_USERNAME or not settings.DB_PASSWORD):
+    raise ValueError("DB_USERNAME and DB_PASSWORD must be explicitly configured outside development.")
